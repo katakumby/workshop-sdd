@@ -1,5 +1,5 @@
 {
-  "scenario": "my-initiative",
+  "scenario": "[Use the initiative ID chosen at setup]",
   "title": "[Replace with the chosen initiative name]",
   "milestones": [
     {"id": "M1", "name": "[First release]", "goal": "[First complete user outcome]"},

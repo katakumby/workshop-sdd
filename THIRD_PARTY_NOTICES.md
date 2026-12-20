@@ -1,6 +1,6 @@
 # Open-source acknowledgments
 
-The workshop reuses selected structures and working practices from four MIT-licensed projects. The local role instructions and templates are standalone adaptations. No upstream CLI, plugin, default workflow or runtime is installed. Running either upstream validator against these adaptations would require translating the workshop format to that tool’s native schema.
+The workshop reuses selected structures and working practices from four MIT-licensed projects. The Python-only workshop uses standalone adaptations. The [native setup](docs/native/README.md) also installs [Spec Kit 1.5.1](https://pypi.org/project/specify-cli/1.5.1/) and [OpenSpec 2.4.1](https://www.npmjs.com/package/@fission-ai/openspec/v/2.4.1) from their package registries into a local cache. Their transitive dependencies retain their respective licenses. The distribution contains dependency manifests and lockfiles. The native run adds a project template override, a shared capability format and a project-local OpenSpec workflow for business review.
 
 | Project and pinned source | Material used here | Local changes | License |
 | --- | --- | --- | --- |

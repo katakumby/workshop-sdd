@@ -2,25 +2,42 @@
 
 **Agile pod Wawelem · 60-minute workshop**
 
-Choose an initiative and help turn one promise into work a team can discuss. A facilitator runs the agent. Join by speaking, using paper or following in [ChatGPT](../docs/chatgpt/README.md), [Codex](../docs/codex/README.md) or [Claude Code](../docs/claude-code/README.md). No account is necessary to vote. Use fictional information only.
+Turn one request into a promise your team can test. Use your own idea, or [follow the live workshop](#follow-the-rooms-vote). Use fictional names and data. Keep credentials and internal documents private.
 
 ## Try your own initiative
 
-Take one request from your week and rewrite it with fictional names and data. For a browser-only exercise, use the [ChatGPT prompts](../docs/chatgpt/README.md) with that request. To keep the work in files, open the repository folder in Codex or Claude Code. With Python 3.10 or later, run the following command from that folder.
+Start with one sentence about a problem or a desired outcome. With only a browser, paste it into the [ChatGPT prompts](../docs/chatgpt/README.md). To work in files, open the repository folder in [Codex](../docs/codex/README.md) or [Claude Code](../docs/claude-code/README.md). Use one conversation for all four roles.
+
+**Using Spec Kit and OpenSpec?** Follow the [native setup and prompts](../docs/native/README.md) before the event. Use that guide for the specification and proposed change. The steps below use the Python-only route.
+
+**Ask the agent to start for you.** Replace the quoted sentence with your own idea.
+
+> Start a local initiative for this request — “Let readers request delivery of a library book to their home.” Choose a short ID based on my idea and use the workshop init command. Tell me the folder you created. As Business Analyst, ask the question most likely to change the first release, then wait. Keep all work local. Never estimate.
+
+**Or start it yourself.** With Python 3.10 or later, run the following command from the repository folder. Replace both `library-delivery` and the quoted request.
 
 ```bash
-python3 workshop.py start my-initiative
+python3 workshop.py init library-delivery --idea "Let readers request delivery of a library book to their home."
 ```
 
-Replace the prompts in `runs/live/input/stakeholder-request.md` with your request. If `live` already exists, add `--name practice` and use `runs/practice` throughout. Start one conversation with this prompt.
+This creates `runs/library-delivery/input/stakeholder-request.md` and `runs/library-delivery/initiative.json`. Omit `--idea` to fill in the request privately in the file. To try a second version without overwriting the first, add `--name practice` and use `runs/practice` in your prompts.
 
-> As Business Analyst, use only runs/live/input/stakeholder-request.md as stakeholder evidence. The scenario is my-initiative. Ask me the question most likely to change the first release, then wait. Keep all work local. Never estimate.
+> As Business Analyst, use only runs/library-delivery/input/stakeholder-request.md as stakeholder evidence. Ask the question most likely to change the first release, then wait. Keep all work local. Never estimate.
 
-After your answer, ask the Product Manager for a brief. Ask the Business Analyst to write one rule and test it with a normal case and an exception. Change one condition and ask which example now fails. Have the Product Owner draft a linked story and the Delivery Manager identify who is waiting for it.
+**After the first question**, answer as the sponsor. Ask the Product Manager to describe the smallest useful release. Ask the Business Analyst to write one rule, an ordinary example and an exception. Change one condition and see which example fails. Have the Product Owner draft a linked story and the Delivery Manager identify who is waiting for it.
 
-For a complete exercise, follow the [file guide](../templates/README.md), then run `python3 workshop.py validate runs/live` and `python3 workshop.py handover runs/live`. The built-in team roster and capacity assumptions are fictional. This route needs no GitHub or Jira connection. Keep private information out of files and AI prompts.
+For a complete exercise, follow the [file guide](../templates/README.md). Once the specifications, roadmap, work items and dependencies exist, check the handover using your own folder.
+
+```bash
+python3 workshop.py validate runs/library-delivery
+python3 workshop.py handover runs/library-delivery
+```
+
+The exercise uses fictional teams and capacity assumptions. Your initiative stays local and requires no Jira or GitHub connection.
 
 ## Follow the room’s vote
+
+The three requests below are optional presentation examples. The facilitator runs the agent. Join by speaking, using paper or following on your laptop. If the store wins, for example, run `python3 workshop.py start ecommerce --name live` and use `runs/live` for the group exercise. Leave your own initiative in its original folder.
 
 | Vote | Your stakeholder asks |
 | --- | --- |
