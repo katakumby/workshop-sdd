@@ -1,0 +1,15 @@
+# Secrets, machine-local settings and disposable live sessions
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/.workshop/
+/runs/
+/dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.DS_Store
+*.log
