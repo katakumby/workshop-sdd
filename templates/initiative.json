@@ -1,0 +1,9 @@
+{
+  "scenario": "my-initiative",
+  "title": "[Replace with the chosen initiative name]",
+  "milestones": [
+    {"id": "M1", "name": "[First release]", "goal": "[First complete user outcome]"},
+    {"id": "M2", "name": "[Second release]", "goal": "[Next outcome]"},
+    {"id": "M3", "name": "[Third release]", "goal": "[Later outcome]"}
+  ]
+}
