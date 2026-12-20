@@ -9,7 +9,7 @@ Work in the selected run and the same conversation. Read `CONSTITUTION.md`, `tem
 
 ## Slice by outcome
 
-1. Prepare `initiative.json` and `roadmap.md` using the matching templates. Show three milestone goals and 5–8 epics across them. Keep M2 and M3 at epic level. Explain the proposed ordering by value and risk, then ask the human Product Owner to confirm priorities.
+1. Preserve the initialized ID and chosen title in `initiative.json`. Complete the release goals and prepare `roadmap.md` using the matching templates. Show three milestone goals and 5–8 epics across them. Keep M2 and M3 at epic level. Explain the proposed ordering by value and risk, then ask the human Product Owner to confirm priorities.
 2. Give M1 8–12 detailed Stories and Tasks combined. Aim for at least five independently discussable stories. A Story shows a user or operator achieving something they can observe. A Task enables work shared across outcomes. Example question for a task — “Which stories would be impossible without it?”
 3. Write one `backlog/<ID>.md` per issue, using the matching epic, story, task or subtask template. Link each item to its objective, applicable rule or requirement and acceptance example. Carry over concrete results from the spec. Describe the scope boundary and a counterexample. Keep one owner team per item.
 4. Represent real contributions as additional subtasks beneath a Story or Task. Across M1, show UI/UX journeys or prototypes, Front-end states, Back-end behavior, QA manual and automated checks, and DevOps infrastructure, deployment or recovery work. Avoid five compulsory subtasks per story. Shared specialists serve both teams.

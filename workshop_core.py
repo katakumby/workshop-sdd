@@ -7,9 +7,6 @@ import re
 from collections import Counter
 from pathlib import Path
 
-CASES = ("bau-monitoring", "ecommerce", "agile-pod-wawelem")
-PERSONAL = "my-initiative"
-START_CHOICES = (*CASES, PERSONAL)
 ROLES = ("Front-end", "Back-end", "QA", "DevOps", "UI/UX")
 TEAMS = ("Alpha", "Beta", "Shared")
 TYPES = {"Epic": "EPIC", "Story": "STORY", "Task": "TASK", "Subtask": "SUB"}
@@ -26,6 +23,12 @@ def require(test, message):
 
 def nonempty(s):
     return isinstance(s, str) and bool(s.strip())
+
+
+def valid_id(value):
+    """Stable initiative identifier shared by local work files and reports."""
+    return (isinstance(value, str) and 1 <= len(value) <= 48
+            and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value) is not None)
 
 
 def read(path):
@@ -123,13 +126,16 @@ def closure(edges):
 def load_bundle(path):
     root = Path(path)
     config = decode(read(root / "initiative.json"))
-    require(isinstance(config, dict) and config.get("scenario") in START_CHOICES and
-            nonempty(config.get("title")), "Expected a workshop scenario and title")
+    require(isinstance(config, dict) and valid_id(config.get("scenario")),
+            "Use the initiative ID in scenario (1–48 lowercase letters or digits, with single hyphens between words)")
+    require(nonempty(config.get("title")), "Give the initiative a title")
     releases = config.get("milestones")
     require(isinstance(releases, list) and all(isinstance(m, dict) and nonempty(m.get("name"))
             and nonempty(m.get("goal")) for m in releases) and
             [m.get("id") for m in releases] == ["M1", "M2", "M3"] and
             len({m["name"] for m in releases}) == 3, "Define three distinct milestones M1, M2 and M3")
+    require(not any(re.fullmatch(r"\[.*\]", m[k].strip()) for m in releases for k in ("name", "goal")),
+            "Replace the milestone prompts in initiative.json with the release names and goals")
     definitions = definition_index(root)
     for name in ("roadmap.md", "dependencies.md"):
         read(root / name)

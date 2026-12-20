@@ -1,34 +1,41 @@
-# Agile pod Wawelem participant kit
+# Start with your own initiative
 
-Use AI to turn one stakeholder request into a business rule, a testable example and a backlog your team can refine. Start with one anonymized sentence. Keep customer data, confidential documents and credentials out of the exercise.
+Turn a stakeholder request into a rule, a testable example and a backlog your team can refine. Use your own idea in one sentence. Replace confidential information with fictional details.
 
-## Try it in your browser
+**Using ChatGPT in a browser?** Open the [ChatGPT prompts](docs/chatgpt/README.md) and paste your request. You can do the exercise entirely in chat.
 
-Open [the ChatGPT prompts](docs/chatgpt/README.md) and paste your own request into a new conversation. No installation or Jira access is needed.
+## Start in Codex or Claude Code
 
-## Start your own initiative with Codex or Claude Code
+Download and extract the GitHub ZIP or clone the repository. Open the folder in [Codex](docs/codex/README.md) or [Claude Code](docs/claude-code/README.md). With Python 3.10 or later installed, you can start by asking the agent directly. Replace the quoted sentence with your idea.
 
-Choose **Code** and **Download ZIP** on GitHub, then extract the archive. If you use Git, run the following commands instead.
+> Start a local initiative for “Let readers request delivery of a library book to their home.” Choose a short ID, initialize the files and tell me which folder you created. Act as Business Analyst. Ask the question most likely to change the first release, then wait. Never estimate or publish.
 
-```bash
-git clone https://github.com/katakumby/workshop-sdd.git
-cd workshop-sdd
-```
+### Or use the terminal
 
-Open the extracted or cloned folder. With Python 3.10 or later, run this command from the folder.
+Run this from the repository folder. Replace both the ID and the request.
 
 ```bash
-python3 workshop.py start my-initiative
+python3 workshop.py init library-delivery --idea "Let readers request delivery of a library book to their home."
 ```
 
-Replace the prompts in `runs/live/input/stakeholder-request.md` with your request. In [Codex](docs/codex/README.md) or [Claude Code](docs/claude-code/README.md), start one conversation.
+This creates two files in `runs/library-delivery/`.
 
-> As Business Analyst, use only runs/live/input/stakeholder-request.md as stakeholder evidence. Ask the question most likely to change the first release, then wait. Keep all work local. Never estimate.
+- `input/stakeholder-request.md` contains your idea. Omit `--idea` if you prefer filling it in privately.
+- `initiative.json` keeps your ID and title. The Product Manager fills in the three release goals with you.
 
-Use the [participant guide](workshop/participant-guide.md#try-your-own-initiative) for the next steps. An existing run is never overwritten. Add `--name practice` for another run and use `runs/practice` in your prompts.
+Choose a new ID for each initiative. To retry the same idea in a separate folder, add `--name practice`. Existing work is protected. The files in `runs/` stay local and are ignored by Git.
 
-## What to keep after the session
+## Continue the conversation
 
-Keep one current specification per capability. When someone changes a rule, ask the agent to find the example that fails and identify the affected stories. A person reviews the change and the delivery team owns estimates.
+1. Ask the **Business Analyst** to interview you about the request, one question at a time.
+2. Ask the **Product Manager** to define the first useful release. Test a rule with the analyst and change one condition.
+3. Ask the **Product Owner** to turn the revised specification into work the team can refine.
+4. Ask the **Delivery Manager** to trace the dependencies and identify which stories to discuss first. People own all estimates.
 
-Explore the [four role instructions](skills/), [reusable templates](templates/README.md), [three sample requests](workshop/participant-guide.md#follow-the-rooms-vote) and [open-source credits](THIRD_PARTY_NOTICES.md). This participant edition works locally. The facilitator keeps the worked answers and live integrations separately.
+Follow the [participant guide](workshop/participant-guide.md#try-your-own-initiative) for the next prompts and the [file guide](templates/README.md) for validation and handover.
+
+## Optional presentation examples
+
+Following the Agile pod Wawelem workshop? Run `python3 workshop.py examples` to list the [sample requests](workshop/participant-guide.md#follow-the-rooms-vote). For the online store, run `python3 workshop.py start ecommerce --name live`. You can start your own initiative even if the examples folder is absent.
+
+The participant kit runs locally. The facilitator keeps the worked answers and live integrations separately. See the [four role instructions](skills/) and [open-source credits](THIRD_PARTY_NOTICES.md).

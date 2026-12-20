@@ -1,30 +1,58 @@
 #!/usr/bin/env python3
-"""Start a workshop request or your own initiative. Everything here runs offline."""
+"""Start your own initiative or try a presentation example. Everything runs offline."""
 from __future__ import annotations
 
 import argparse
 import difflib
+import json
 import re
 from pathlib import Path
 
-from workshop_core import (CASES, PERSONAL, READY, START_CHOICES, capacity_report, check_targets, decode, definition_index,
-                           graph, handover_report, jira_snapshot, load_bundle, poker_report, read, require)
+from workshop_core import (READY, capacity_report, check_targets, decode, definition_index, graph,
+                           handover_report, jira_snapshot, load_bundle, nonempty, poker_report, read,
+                           require, valid_id)
 
 ROOT = Path(__file__).resolve().parent
 
 
-def new_run(scenario, name, stage="start", base=ROOT):
+def example_ids(base=ROOT):
+    """Find optional public request files without reading the worked answers."""
+    examples = base / "examples"
+    if not examples.is_dir() or examples.is_symlink():
+        return []
+    return sorted(p.name for p in examples.iterdir()
+                  if valid_id(p.name) and not p.is_symlink()
+                  and (p / "input/stakeholder-request.md").is_file()
+                  and (p / "input/stakeholder-request.md").resolve().is_relative_to(p.resolve()))
+
+
+def new_run(scenario, name, stage="start", base=ROOT, *, idea=None, title=None):
+    require(valid_id(scenario), "Choose an ID of 1–48 lowercase letters or digits, with single hyphens between words")
     require(re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", name), "Use a short lowercase run name")
-    require(scenario in START_CHOICES, "Unknown initiative")
-    require(scenario in CASES or stage == "start", "Personal initiatives have no saved answers")
+    example = scenario in example_ids(base)
+    if stage == "init":
+        require(not example, f"That ID belongs to an example. Choose another ID or use 'start {scenario}'.")
+    if stage not in ("init", "start"):
+        require(example, "Personal initiatives have no saved answers")
     case = base / "examples" / scenario
     destination = base / "runs" / name
     require(not destination.exists(), f"{destination} already exists. Choose a new name to preserve decisions.")
     require(destination.resolve() == base.resolve() / "runs" / name, "Unsafe run path")
-    source = base / "templates" if scenario == PERSONAL else case / "input"
-    files = {"input/stakeholder-request.md": read(source / "stakeholder-request.md")}
-    if stage != "start":
+    if example:
+        files = {"input/stakeholder-request.md": read(case / "input/stakeholder-request.md")}
+    else:
+        require(idea is None or nonempty(idea), "Provide a request or omit --idea for a blank template")
+        require(title is None or (nonempty(title) and len(title.splitlines()) == 1), "Use a single-line title")
+        title = title.strip() if title else scenario.replace("-", " ").title()
+        manifest = decode(read(base / "templates/initiative.json"))
+        manifest.update(scenario=scenario, title=title)
+        request = (read(base / "templates/stakeholder-request.md") if idea is None
+                   else f"# {title}\n\n{idea.strip()}\n")
+        files = {"input/stakeholder-request.md": request,
+                 "initiative.json": json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"}
+    if stage not in ("init", "start"):
         reference = case / "reference"
+        require((reference / "change.json").is_file(), "No recovery files in this edition. Use start instead.")
         changes, versions = revisions(reference)
         files["product-brief.md"] = read(reference / "product-brief.md")
         files["initiative.json"] = read(reference / "initiative.json")
@@ -79,13 +107,24 @@ def change_diff(bundle, start="before", end="after"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for cmd in ("start", "recover"):
-        p = sub.add_parser(cmd, help="Open a fresh request" if cmd == "start" else "Copy a saved example to a new run")
-        p.add_argument("scenario", choices=START_CHOICES if cmd == "start" else CASES)
-        p.add_argument("--name", default="live" if cmd == "start" else "fallback")
-        if cmd == "recover":
-            p.add_argument("--stage", choices=("initial", "proposal", "corrected", "handover"), default="handover")
-    for cmd in ("validate", "poker", "capacity", "handover", "diff", "trace"):
+    init = sub.add_parser("init", help="Create your own initiative from an idea or a blank request")
+    init.add_argument("scenario", metavar="ID", help="Short ID such as library-delivery")
+    init.add_argument("--idea", help="One anonymized stakeholder request. Omit to edit a blank file.")
+    init.add_argument("--title", help="Display title. Defaults to the words in the ID.")
+    init.add_argument("--name", help="Run folder under runs/ (defaults to the ID)")
+    sub.add_parser("examples", help="List optional presentation examples")
+    start = sub.add_parser("start", help="Open an example or start a blank initiative in runs/live")
+    start.add_argument("scenario", metavar="ID")
+    start.add_argument("--name", default="live")
+    reports = ["validate", "poker", "capacity", "handover", "trace"]
+    saved = [key for key in example_ids() if (ROOT / "examples" / key / "reference/change.json").is_file()]
+    if saved:
+        recover = sub.add_parser("recover", help="Copy a saved example to a new run")
+        recover.add_argument("scenario", choices=saved)
+        recover.add_argument("--name", default="fallback")
+        recover.add_argument("--stage", choices=("initial", "proposal", "corrected", "handover"), default="handover")
+        reports.append("diff")
+    for cmd in reports:
         p = sub.add_parser(cmd)
         p.add_argument("bundle", type=Path)
         if cmd in ("poker", "capacity", "handover"):
@@ -101,12 +140,21 @@ def main():
             p.add_argument("source", help="Source requirement or scenario ID")
     args = parser.parse_args()
     try:
-        if args.command in ("start", "recover"):
-            folder = new_run(args.scenario, args.name, getattr(args, "stage", "start"))
+        if args.command == "examples":
+            print("\n".join(example_ids()) or "No examples installed. Use init to start your own initiative.")
+            return
+        if args.command in ("init", "start", "recover"):
+            stage = getattr(args, "stage", args.command)
+            name = args.scenario if args.name is None else args.name
+            folder = new_run(args.scenario, name, stage, idea=getattr(args, "idea", None),
+                             title=getattr(args, "title", None))
             print(folder)
-            if args.scenario == PERSONAL:
-                print("Replace the prompts in input/stakeholder-request.md with one fictionalized request.")
-                print("Keep this exercise local. Use my-initiative as the scenario in initiative.json.")
+            if stage in ("init", "start") and (folder / "initiative.json").exists():
+                if getattr(args, "idea", None) is None:
+                    print(f"Add your request to runs/{name}/input/stakeholder-request.md.")
+                print(f"Keep the ID '{args.scenario}' in initiative.json. Work locally.")
+                print(f"As Business Analyst, read runs/{name}/input/stakeholder-request.md. "
+                      "Ask the question most likely to change the first release, then wait.")
             return
         if args.command == "diff":
             print(change_diff(args.bundle, end=args.version))
