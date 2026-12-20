@@ -1,5 +1,9 @@
 # Use your own idea in Codex
 
+**To use Spec Kit and OpenSpec**, follow the [native setup and prompts](../native/README.md) with `--agent codex`. Launch Codex with `python3 workshop.py agent runs/library-delivery` from the kit folder. The conversation then works inside the selected run.
+
+## Standard workshop without framework installation
+
 Open the repository folder in Codex. Check that you can see `CONSTITUTION.md` and `skills/`. Use one conversation for the whole exercise. Keep the work local and use fictional information. You need no Jira account, API token or GitHub connection.
 
 ## Start with one sentence

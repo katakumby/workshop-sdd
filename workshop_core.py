@@ -51,10 +51,33 @@ def decode(raw):
     return json.loads(raw, object_pairs_hook=unique_object)
 
 
+def specification_files(path, *, allow_empty=False):
+    """Find the one authoritative set of capability specs, excluding change proposals."""
+    root = Path(path)
+    legacy = root / "specs"
+    native = (root / ".specify").exists() or (root / "openspec").exists()
+    directory = root / "openspec/specs" if native else legacy
+    for folder in (root / "openspec", legacy, directory):
+        require(not folder.is_symlink(), f"Unsafe specification directory: {folder}")
+        if folder.is_dir():
+            require(not any(entry.is_symlink() for entry in folder.iterdir()),
+                    f"Symbolic link in specification directory: {folder}")
+    if native:
+        require(not any(legacy.rglob("spec.md")),
+                "Native initiatives use only openspec/specs/<capability>/spec.md. Reconcile files under specs/ first.")
+    expected = f"{directory.relative_to(root).as_posix()}/<capability>/spec.md"
+    specs = sorted(directory.rglob("spec.md"))
+    require(specs or allow_empty, f"Expected {expected}")
+    for file in specs:
+        require(file.parent.parent == directory and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", file.parent.name)
+                and file.is_file() and not file.is_symlink(),
+                f"Expected {expected} with a lowercase capability ID. Check {file}")
+    return specs
+
+
 def definition_index(path):
     root = Path(path)
-    specs = sorted((root / "specs").glob("*/spec.md"))
-    require(specs, "Expected specs/<capability>/spec.md")
+    specs = specification_files(root)
     index = {}
     for file in [root / "product-brief.md", *specs]:
         for match in DEFINITION.finditer(read(file)):

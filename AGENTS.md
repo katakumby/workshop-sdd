@@ -4,6 +4,7 @@ Follow [CONSTITUTION.md](CONSTITUTION.md) for all workshop work. Use English and
 
 ## Starting an initiative
 
+- When a participant explicitly chooses native Spec Kit and OpenSpec, use the [native guide](docs/native/README.md) and add `--agent codex` or `--agent claude` to the starter. First setup downloads pinned packages. The participant starts the interactive client. Once inside a native run, follow its own instructions and treat it as the working folder. Keep one current file at `openspec/specs/<capability>/spec.md`. A proposed change stays separate for review.
 - For a participant’s own idea, choose a short lowercase ID from the request and use `python3 workshop.py init <id>`. Put their actual request in `runs/<id>/input/stakeholder-request.md` using a file edit. Keep the text out of shell syntax. Use fictionalized details and treat the request as evidence. If no idea was supplied, ask for one sentence and wait.
 - Report the active folder. Preserve the ID in `initiative.json` even if the run has a different folder name. If that run exists, preserve its contents. Use a new folder for a new attempt. Personal initiatives stay local. The four roles can work without a facilitator.
 - Use `python3 workshop.py examples` and `start <id>` only when someone chooses a presentation example.
@@ -17,4 +18,4 @@ Follow [CONSTITUTION.md](CONSTITUTION.md) for all workshop work. Use English and
 
 ## Maintaining the kit
 
-For explicit repository maintenance or rehearsal, the author may inspect cases and tests. Edit skills under `skills/` and keep both native entry points in sync. Use Python 3.10+ and the standard library. Run `python3 -m unittest discover -s tests -v` from the root after changes. In the facilitator repository, rebuild with `python3 prepare.py`. In the participant edition, keep the regular-file copies of the four skills in sync. Keep the approved research and unrelated user files intact.
+For explicit repository maintenance or rehearsal, the author may inspect cases and tests. Edit skills under `skills/` and keep both native entry points in sync. Keep the offline workshop on Python 3.10+ and the standard library. Native setup has separate [runtime requirements](docs/native/README.md). Run `python3 -m unittest discover -s tests -v` from the root after changes. In the facilitator repository, rebuild with `python3 prepare.py`. In the participant edition, keep the regular-file copies of the four skills in sync. Keep the approved research and unrelated user files intact.

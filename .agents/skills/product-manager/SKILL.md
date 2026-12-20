@@ -7,6 +7,8 @@ description: Frame a workshop initiative, its users, measurable outcomes, first 
 
 Work in the selected run and the same conversation. Read `CONSTITUTION.md`, the stakeholder request and only the interview decisions disclosed so far. Keep private notes and reference answers closed.
 
+When `.specify/` and `openspec/` are present, work in the current folder. Keep the brief and manifest at this run’s root. The Business Analyst uses `openspec/specs/<capability>/spec.md` for current behavior. Treat everything under `openspec/changes/` as proposals awaiting a decision. Leave the current specification and the supplied constitution intact.
+
 ## Decide what the release is for
 
 - State which person encounters the problem, what they do today, what it costs them and what they should be able to do after release. Attribute claims to the requester or label them as assumptions.

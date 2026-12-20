@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start your own initiative or try a presentation example. Everything runs offline."""
+"""Start an initiative offline or add Spec Kit and OpenSpec with --agent."""
 from __future__ import annotations
 
 import argparse
@@ -26,7 +26,7 @@ def example_ids(base=ROOT):
                   and (p / "input/stakeholder-request.md").resolve().is_relative_to(p.resolve()))
 
 
-def new_run(scenario, name, stage="start", base=ROOT, *, idea=None, title=None):
+def new_run(scenario, name, stage="start", base=ROOT, *, idea=None, title=None, agent=None):
     require(valid_id(scenario), "Choose an ID of 1–48 lowercase letters or digits, with single hyphens between words")
     require(re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", name), "Use a short lowercase run name")
     example = scenario in example_ids(base)
@@ -70,6 +70,10 @@ def new_run(scenario, name, stage="start", base=ROOT, *, idea=None, title=None):
                 files[f.relative_to(reference).as_posix()] = read(f)
         files["RECOVERY.md"] = ("# Saved example · " + stage + "\n\nNo remote action or approval took place. "
                                 "Compare with the room’s actual decisions before using any part of this example.\n")
+    if agent:
+        from workshop_native import initialize
+        initialize(base, destination, agent, scenario, files)
+        return destination
     destination.mkdir(parents=True, exist_ok=False)
     for name, content in files.items():
         path = destination / name
@@ -116,6 +120,13 @@ def main():
     start = sub.add_parser("start", help="Open an example or start a blank initiative in runs/live")
     start.add_argument("scenario", metavar="ID")
     start.add_argument("--name", default="live")
+    for starter in (init, start):
+        starter.add_argument("--agent", choices=("codex", "claude"),
+                             help="Initialize native Spec Kit and OpenSpec skills for this client")
+    sub.add_parser("native-install", help="Prepare or restore the pinned tools in this checkout")
+    for cmd, description in (("native-check", "Check the selected skills and validate OpenSpec strictly"),
+                             ("agent", "Launch the selected interactive CLI in a native run")):
+        sub.add_parser(cmd, help=description).add_argument("bundle", type=Path)
     reports = ["validate", "poker", "capacity", "handover", "trace"]
     saved = [key for key in example_ids() if (ROOT / "examples" / key / "reference/change.json").is_file()]
     if saved:
@@ -140,25 +151,43 @@ def main():
             p.add_argument("source", help="Source requirement or scenario ID")
     args = parser.parse_args()
     try:
+        if args.command in ("native-install", "native-check", "agent"):
+            from workshop_native import Tools, check_native, kit_root, launch
+            tools = Tools(kit_root(ROOT))
+            if args.command == "native-install":
+                tools.install()
+                print("Spec Kit 1.5.1 and OpenSpec 2.4.1 are ready.")
+            elif args.command == "agent":
+                raise SystemExit(launch(tools, args.bundle.resolve()))
+            else:
+                print(check_native(tools, args.bundle))
+            return
         if args.command == "examples":
             print("\n".join(example_ids()) or "No examples installed. Use init to start your own initiative.")
             return
         if args.command in ("init", "start", "recover"):
             stage = getattr(args, "stage", args.command)
             name = args.scenario if args.name is None else args.name
+            agent = getattr(args, "agent", None)
             folder = new_run(args.scenario, name, stage, idea=getattr(args, "idea", None),
-                             title=getattr(args, "title", None))
+                             title=getattr(args, "title", None), agent=agent)
             print(folder)
+            if agent:
+                print(f"From the kit folder, run python3 workshop.py agent runs/{name}")
             if stage in ("init", "start") and (folder / "initiative.json").exists():
                 if getattr(args, "idea", None) is None:
                     print(f"Add your request to runs/{name}/input/stakeholder-request.md.")
                 print(f"Keep the ID '{args.scenario}' in initiative.json. Work locally.")
-                print(f"As Business Analyst, read runs/{name}/input/stakeholder-request.md. "
+                prefix = "" if agent else f"runs/{name}/"
+                print(f"As Business Analyst, read {prefix}input/stakeholder-request.md. "
                       "Ask the question most likely to change the first release, then wait.")
             return
         if args.command == "diff":
             print(change_diff(args.bundle, end=args.version))
             return
+        if args.command == "validate" and (args.bundle / ".workshop-native.json").exists():
+            from workshop_native import Tools, check_native, kit_root
+            print(check_native(Tools(kit_root(ROOT)), args.bundle))
         manifest, items = load_bundle(args.bundle)
         work, edges, roles, upstream, downstream = graph(items)
         snapshot = jira_snapshot(getattr(args, "jira", None), manifest, items)

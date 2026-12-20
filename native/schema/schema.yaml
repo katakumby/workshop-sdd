@@ -1,0 +1,67 @@
+name: workshop
+version: 1
+description: Business proposal and specification changes for human review
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: State the decision, the changed example and the people affected.
+    template: proposal.md
+    requires: []
+    instruction: |
+      Use the selected initiative's brief, disclosed sponsor decisions and available work items.
+      Read the relevant current specifications in openspec/specs/<capability>/spec.md.
+      Ask one question and wait if a missing business decision changes the outcome.
+      Keep the proposal in the current change directory. Leave the baseline untouched.
+
+      Compare the previous and proposed rule. Give a boundary example whose outcome
+      changes. Record the decision owner, any objection, the correction and remaining
+      uncertainty. Preserve the existing BO, BR, FR, NFR, AC and SC identifiers.
+      Name each affected capability and reuse its exact path. Use a single lowercase,
+      hyphenated directory name for a new capability. Include only relevant sections.
+
+      Name the affected teams, handoffs and known backlog IDs. Mark future work pending.
+      If scope changed, ask the team to revisit any existing estimate. Never generate,
+      suggest, convert, enter or change estimates. Keep approvals pending for people.
+      This workshop covers business changes only. Do not draft design, code or tasks.
+
+  - id: specs
+    generates: "specs/*/spec.md"
+    description: Show how each affected capability would behave after the proposed change.
+    template: spec.md
+    requires: [proposal]
+    instruction: |
+      Read proposal.md again. For each capability it names, create one delta at
+      specs/<capability>/spec.md inside this change directory. Keep the sole current
+      specification at openspec/specs/<capability>/spec.md unchanged during review.
+      Keep each concept's ID across revisions. Use a fresh ID for a new concept,
+      unique across this initiative. Never reuse retired IDs. Define each ID once
+      at the start of a bullet as in the template. Cite source IDs in plain text.
+      Keep BO definitions in the brief and reference them here. Retain the English
+      structural headings, SHALL or MUST and separate WHEN and THEN bullets.
+
+      Keep only the relevant operations. For a new capability, start with ## Purpose
+      and at least 50 characters explaining the user outcome. Omit Purpose for an
+      existing capability. Use ## ADDED Requirements for new behavior.
+      For ## MODIFIED Requirements, copy the complete current block from its exact
+      ### Requirement: heading through every scenario, including unaffected examples.
+      Edit only what the decision changes. A partial replacement loses other examples.
+      For ## REMOVED Requirements, retain the exact heading and give **Reason** and
+      **Migration**. Use ## RENAMED Requirements only for a name change, with
+      paired FROM: and TO: lines quoting the old and new ### Requirement: headings.
+
+      For each added or modified requirement, include at least one #### Scenario:
+      with a trigger and an observable result. Cover the changed boundary. Keep
+      new requirement descriptions to at most 500 characters. Never assert approval.
+      Check every listed capability has its delta. Run openspec validate <change-id>
+      --type change --strict --no-interactive. Report validation and open questions
+      separately, then stop for human review. Do not apply, sync, archive or publish.
+
+# OpenSpec uses this dependency list to decide which planning artifacts to propose.
+apply:
+  requires: [proposal, specs]
+  tracks: null
+  instruction: |
+    Stop at human review. Show the previous rule, proposed wording, changed example
+    and affected handoffs. A completed proposal gives no permission to implement,
+    update the baseline, sync, archive, merge, estimate or write to Jira. A human
+    reviews the final business revision and separately authorizes any exact Jira batch.

@@ -1,5 +1,9 @@
 # Use your own idea in Claude Code
 
+**To use Spec Kit and OpenSpec**, follow the [native setup and prompts](../native/README.md) with `--agent claude`. Launch Claude Code with `python3 workshop.py agent runs/library-delivery` from the kit folder. The conversation then works inside the selected run.
+
+## Standard workshop without framework installation
+
 Start Claude Code in the repository folder, where `CLAUDE.md` and `skills/` are visible. Use one conversation and fictional information. The exercise works locally without Jira or GitHub.
 
 ## Start with one sentence

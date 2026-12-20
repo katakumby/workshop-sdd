@@ -4,9 +4,22 @@ Turn a stakeholder request into a rule, a testable example and a backlog your te
 
 **Using ChatGPT in a browser?** Open the [ChatGPT prompts](docs/chatgpt/README.md) and paste your request. You can do the exercise entirely in chat.
 
-## Start in Codex or Claude Code
+## Use Spec Kit and OpenSpec
 
-Download and extract the GitHub ZIP or clone the repository. Open the folder in [Codex](docs/codex/README.md) or [Claude Code](docs/claude-code/README.md). With Python 3.10 or later installed, you can start by asking the agent directly. Replace the quoted sentence with your idea.
+Download and extract the GitHub ZIP or clone this repository. Open a terminal in the kit folder. Replace the ID and the request with your own idea. Use `--agent claude` for Claude Code.
+
+```bash
+python3 workshop.py init library-delivery --agent codex --idea "Let readers request a library book at home."
+python3 workshop.py agent runs/library-delivery
+```
+
+The first command installs **Spec Kit 1.5.1** and **OpenSpec 2.4.1** locally, configures the selected client and creates your initiative. The second opens your signed-in client inside that run. Use the [guided prompts](docs/native/README.md#send-one-prompt-at-a-time) to draft the first specification in Spec Kit, propose a change in OpenSpec and hand the reviewed work to the four workshop roles.
+
+First setup needs internet, Python 3.11+ with `uv` or `venv` and `ensurepip`, Node.js 22.20+ and npm 9+. The kit includes dependency locks, templates and skills. Install your chosen agent CLI separately. For prerequisites, verification and rehearsal, see the [native setup guide](docs/native/README.md).
+
+## Start with Python only
+
+Open the folder in [Codex](docs/codex/README.md) or [Claude Code](docs/claude-code/README.md). With Python 3.10 or later installed, you can start by asking the agent directly. Replace the quoted sentence with your idea.
 
 > Start a local initiative for “Let readers request delivery of a library book to their home.” Choose a short ID, initialize the files and tell me which folder you created. Act as Business Analyst. Ask the question most likely to change the first release, then wait. Never estimate or publish.
 

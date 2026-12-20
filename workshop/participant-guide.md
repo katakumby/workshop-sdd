@@ -8,6 +8,8 @@ Turn one request into a promise your team can test. Use your own idea, or [follo
 
 Start with one sentence about a problem or a desired outcome. With only a browser, paste it into the [ChatGPT prompts](../docs/chatgpt/README.md). To work in files, open the repository folder in [Codex](../docs/codex/README.md) or [Claude Code](../docs/claude-code/README.md). Use one conversation for all four roles.
 
+**Using Spec Kit and OpenSpec?** Follow the [native setup and prompts](../docs/native/README.md) before the event. Use that guide for the specification and proposed change. The steps below use the Python-only route.
+
 **Ask the agent to start for you.** Replace the quoted sentence with your own idea.
 
 > Start a local initiative for this request — “Let readers request delivery of a library book to their home.” Choose a short ID based on my idea and use the workshop init command. Tell me the folder you created. As Business Analyst, ask the question most likely to change the first release, then wait. Keep all work local. Never estimate.

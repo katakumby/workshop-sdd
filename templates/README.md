@@ -14,6 +14,14 @@ python3 workshop.py init library-delivery --idea "Let readers request delivery o
 
 Use the remaining templates in the active run. Replace bracketed prompts and illustrative relationships with your decisions. Keep existing IDs when wording changes. Work locally in English with fictional data. Keep credentials, estimates, voting results and private facilitator notes out of the files.
 
+## Choose the files for your run
+
+The table gives the standard workshop paths. If you initialized with `--agent codex` or `--agent claude`, replace the specification and proposal rows with these paths. All other rows stay the same.
+
+- Spec Kit writes the single current specification to `openspec/specs/<capability>/spec.md`. Give it `SPECIFY_FEATURE_DIRECTORY=openspec/specs/<capability>`. The [native specification](native-specification.md) illustrates the shared format. Replace every library detail with your own evidence. Keep the top-level `specs/` folder absent.
+- OpenSpec's `workshop` schema writes `openspec/changes/<change>/proposal.md` and an accompanying [proposed revision](native-change.md) in `openspec/changes/<change>/specs/<capability>/spec.md`. Retain the complete block and every scenario for each modified requirement. The proposed revision stays separate until a person reviews it and requests a local update.
+- Inside a native run the current folder is already the initiative. Use `python3 workshop.py validate .` after the backlog is ready. From the kit folder, see the [native walkthrough](../docs/native/README.md).
+
 | File in the run | Starting point | Question the room should be able to answer |
 | --- | --- | --- |
 | `input/stakeholder-request.md` | Your idea, blank prompts or a presentation example | What exactly was requested? |

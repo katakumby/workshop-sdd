@@ -7,6 +7,8 @@ description: Check workshop dependencies, shortlist the first 2–5 stories for 
 
 Use `CONSTITUTION.md`, the selected run’s roadmap, backlog and disclosed decisions. Keep other cases, hidden changes and saved solutions closed. Run local commands from the repository root, replacing `runs/live` with the active folder.
 
+When `.specify/` and `openspec/` are present, the current folder is the active run. Use `.` in place of `runs/live` in every local command below, such as `python3 workshop.py validate .`. Check current requirements in `openspec/specs/<capability>/spec.md`. Report effects of pending proposals under `openspec/changes/` separately. Flag any unresolved decision that could change the shortlist. Keep the session local and leave live operations to the facilitator.
+
 ## Who is waiting?
 
 - Follow `requires` from each consumer to its prerequisites. Display arrows from prerequisite to consumer. Document the expected handoff, owner on each side, confirmation needed and consequence in `dependencies.md` using `templates/dependencies.md`. Distinguish a shared specialist from a blocking dependency.
